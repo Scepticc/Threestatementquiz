@@ -3,702 +3,1168 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Three Statement Model Quiz — NovaTech Inc.</title>
+  <title>Three Statement Model Quiz</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --bg: #0f1117;
-      --surface: #1a1d27;
-      --surface2: #22263a;
-      --border: #2e3350;
-      --accent: #4f8ef7;
-      --accent2: #7c5cfc;
-      --green: #22c55e;
-      --red: #ef4444;
-      --yellow: #f59e0b;
-      --text: #e8eaf6;
-      --muted: #8890b0;
-      --inc: #34d399;
-      --bs: #60a5fa;
-      --cf: #f472b6;
+      --bg:#0f1117; --surface:#1a1d27; --surface2:#22263a; --border:#2e3350;
+      --accent:#4f8ef7; --accent2:#7c5cfc; --green:#22c55e; --red:#ef4444;
+      --yellow:#f59e0b; --orange:#fb923c; --text:#e8eaf6; --muted:#8890b0;
+      --inc:#34d399; --bs:#60a5fa; --cf:#f472b6;
     }
+    body { font-family:"Inter","Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:24px 16px 60px; }
 
-    body {
-      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 24px 16px 60px;
-    }
+    /* ── Header ───────────────────────────────── */
+    .site-header { text-align:center; margin-bottom:24px; }
+    .site-header h1 { font-size:1.7rem; font-weight:700; background:linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .controls { display:flex; justify-content:center; align-items:center; gap:16px; margin-top:12px; flex-wrap:wrap; }
+    .toggle-wrap { display:flex; align-items:center; gap:8px; font-size:.82rem; color:var(--muted); cursor:pointer; user-select:none; }
+    .toggle { width:36px; height:20px; background:var(--surface2); border:1px solid var(--border); border-radius:99px; position:relative; transition:background .2s; }
+    .toggle.on { background:var(--accent); border-color:var(--accent); }
+    .toggle::after { content:''; position:absolute; left:3px; top:3px; width:12px; height:12px; background:#fff; border-radius:50%; transition:transform .2s; }
+    .toggle.on::after { transform:translateX(16px); }
+    .kbd-hint { font-size:.72rem; color:var(--muted); background:var(--surface2); border:1px solid var(--border); padding:3px 8px; border-radius:6px; }
 
-    h1 {
-      text-align: center;
-      font-size: 1.7rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 4px;
-    }
+    /* ── Company Intro ────────────────────────── */
+    #company-intro { max-width:1100px; margin:0 auto 20px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+    .co-badge { padding:4px 12px; border-radius:99px; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; white-space:nowrap; }
+    .co-badge.tech    { background:rgba(79,142,247,.15); color:var(--accent); }
+    .co-badge.pharma  { background:rgba(52,211,153,.15); color:var(--inc); }
+    .co-badge.retail  { background:rgba(244,114,182,.15); color:var(--cf); }
+    .co-name { font-size:1rem; font-weight:700; }
+    .co-desc { font-size:.82rem; color:var(--muted); }
 
-    .subtitle {
-      text-align: center;
-      color: var(--muted);
-      font-size: .9rem;
-      margin-bottom: 28px;
-    }
+    /* ── Financial Tables ─────────────────────── */
+    .financials { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; max-width:1100px; margin:0 auto 36px; }
+    .stmt { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+    .stmt-header { padding:10px 16px; font-size:.75rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .stmt-header.inc { background:rgba(52,211,153,.12); color:var(--inc); }
+    .stmt-header.bs  { background:rgba(96,165,250,.12);  color:var(--bs); }
+    .stmt-header.cf  { background:rgba(244,114,182,.12); color:var(--cf); }
+    table { width:100%; border-collapse:collapse; font-size:.82rem; }
+    td { padding:6px 16px; transition:background .15s; }
+    td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+    tr.section td { padding-top:10px; color:var(--muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; }
+    tr.total td   { border-top:1px solid var(--border); font-weight:700; padding-top:8px; }
+    tr.pos td:last-child { color:var(--green); }
+    tr.neg td:last-child { color:var(--red); }
+    tr:not(.section):hover td { background:var(--surface2); }
+    @keyframes rowPulse { 0%,100%{background:transparent} 50%{background:rgba(79,142,247,.18)} }
+    tr.hl td { animation:rowPulse 1.4s ease infinite; }
 
-    /* ── Financials Panel ─────────────────────────── */
-    .financials {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-      max-width: 1100px;
-      margin: 0 auto 36px;
-    }
+    /* ── Quiz ────────────────────────────────── */
+    #quiz { max-width:760px; margin:0 auto; }
+    .quiz-topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; font-size:.82rem; color:var(--muted); flex-wrap:wrap; gap:6px; }
+    .streak-badge { background:rgba(245,158,11,.15); color:var(--yellow); border-radius:99px; padding:2px 10px; font-size:.72rem; font-weight:700; }
+    .progress-wrap { height:4px; background:var(--surface2); border-radius:99px; margin-bottom:4px; overflow:hidden; }
+    .progress-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:99px; transition:width .4s ease; }
+    .timer-wrap { height:3px; background:var(--surface2); border-radius:99px; margin-bottom:16px; overflow:hidden; }
+    .timer-fill { height:100%; background:var(--yellow); border-radius:99px; transition:width .1s linear; }
+    .timer-fill.warn { background:var(--red); }
 
-    .stmt {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-    }
+    .question-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:28px 28px 24px; }
+    .q-meta { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+    .q-tag { padding:2px 8px; border-radius:99px; font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+    .q-tag.inc  { background:rgba(52,211,153,.15); color:var(--inc); }
+    .q-tag.bs   { background:rgba(96,165,250,.15);  color:var(--bs); }
+    .q-tag.cf   { background:rgba(244,114,182,.15); color:var(--cf); }
+    .q-tag.link { background:rgba(245,158,11,.15);  color:var(--yellow); }
+    .q-type-badge { font-size:.68rem; color:var(--muted); background:var(--surface2); padding:2px 7px; border-radius:6px; border:1px solid var(--border); }
+    .q-text { font-size:1.05rem; font-weight:500; line-height:1.5; margin-bottom:22px; }
 
-    .stmt-header {
-      padding: 10px 16px;
-      font-size: .75rem;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
+    /* options */
+    .options { display:flex; flex-direction:column; gap:10px; }
+    .option-btn { background:var(--surface2); border:1.5px solid var(--border); border-radius:10px; color:var(--text); cursor:pointer; font-size:.9rem; padding:12px 16px; text-align:left; transition:border-color .15s,background .15s; display:flex; gap:10px; align-items:center; }
+    .option-btn:hover:not(:disabled) { border-color:var(--accent); background:rgba(79,142,247,.08); }
+    .option-btn .key-hint { font-size:.7rem; color:var(--muted); background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:1px 5px; min-width:20px; text-align:center; flex-shrink:0; }
+    .option-btn.correct { border-color:var(--green); background:rgba(34,197,94,.1); color:var(--green); }
+    .option-btn.wrong   { border-color:var(--red);   background:rgba(239,68,68,.1);  color:var(--red); }
+    .option-btn:disabled { cursor:default; }
 
-    .stmt-header.inc  { background: rgba(52,211,153,.12); color: var(--inc); }
-    .stmt-header.bs   { background: rgba(96,165,250,.12); color: var(--bs); }
-    .stmt-header.cf   { background: rgba(244,114,182,.12); color: var(--cf); }
+    /* true/false */
+    .tf-options { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .tf-btn { background:var(--surface2); border:1.5px solid var(--border); border-radius:10px; color:var(--text); cursor:pointer; font-size:1rem; font-weight:600; padding:14px; text-align:center; transition:border-color .15s,background .15s; }
+    .tf-btn:hover:not(:disabled) { border-color:var(--accent); background:rgba(79,142,247,.08); }
+    .tf-btn.correct { border-color:var(--green); background:rgba(34,197,94,.1); color:var(--green); }
+    .tf-btn.wrong   { border-color:var(--red);   background:rgba(239,68,68,.1);  color:var(--red); }
+    .tf-btn:disabled { cursor:default; }
 
-    table { width: 100%; border-collapse: collapse; font-size: .82rem; }
-    td { padding: 6px 16px; }
-    td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-    tr.section td { padding-top: 10px; color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; }
-    tr.total td { border-top: 1px solid var(--border); font-weight: 700; padding-top: 8px; }
-    tr.total.pos td:last-child { color: var(--green); }
-    tr.total.neg td:last-child { color: var(--red); }
-    tr.highlight td { background: rgba(79,142,247,.07); }
-    tr:hover td { background: var(--surface2); }
+    /* fill-in */
+    .fill-wrap { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .fill-prefix,.fill-suffix { font-size:1.1rem; font-weight:600; color:var(--muted); }
+    .fill-input { background:var(--surface2); border:1.5px solid var(--border); border-radius:10px; color:var(--text); font-size:1.1rem; padding:10px 14px; width:140px; text-align:center; outline:none; transition:border-color .15s; }
+    .fill-input:focus { border-color:var(--accent); }
+    .fill-input.correct { border-color:var(--green); background:rgba(34,197,94,.1); color:var(--green); }
+    .fill-input.wrong   { border-color:var(--red);   background:rgba(239,68,68,.1);  color:var(--red); }
+    .fill-submit { padding:10px 20px; background:var(--surface2); border:1.5px solid var(--border); border-radius:10px; color:var(--text); cursor:pointer; font-size:.9rem; font-weight:600; transition:border-color .15s; }
+    .fill-submit:hover:not(:disabled) { border-color:var(--accent); }
+    .fill-submit:disabled { cursor:default; }
 
-    /* ── Quiz Area ────────────────────────────────── */
-    #quiz {
-      max-width: 760px;
-      margin: 0 auto;
-    }
+    /* feedback */
+    .feedback { margin-top:18px; padding:14px 16px; border-radius:10px; font-size:.875rem; line-height:1.5; display:none; }
+    .feedback.correct { background:rgba(34,197,94,.1); border:1px solid rgba(34,197,94,.3); color:var(--green); }
+    .feedback.wrong   { background:rgba(239,68,68,.1);  border:1px solid rgba(239,68,68,.3);  color:#fca5a5; }
+    .feedback.show    { display:block; }
+    .next-btn { margin-top:20px; padding:11px 28px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border:none; border-radius:10px; color:#fff; cursor:pointer; font-size:.9rem; font-weight:600; display:none; transition:opacity .15s; }
+    .next-btn:hover { opacity:.88; }
+    .next-btn.show { display:inline-block; }
 
-    .progress-bar-wrap {
-      height: 4px;
-      background: var(--surface2);
-      border-radius: 99px;
-      margin-bottom: 28px;
-      overflow: hidden;
-    }
-    .progress-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      border-radius: 99px;
-      transition: width .4s ease;
-    }
+    /* ── Score Screen ─────────────────────────── */
+    #score-screen { display:none; max-width:580px; margin:0 auto; text-align:center; }
+    .score-circle { width:140px; height:140px; border-radius:50%; background:conic-gradient(var(--accent) var(--pct,0%),var(--surface2) 0); display:flex; align-items:center; justify-content:center; margin:0 auto 24px; position:relative; }
+    .score-circle::before { content:''; position:absolute; width:108px; height:108px; background:var(--surface); border-radius:50%; }
+    .score-num { position:relative; z-index:1; font-size:1.9rem; font-weight:700; }
+    .score-label { font-size:1.2rem; font-weight:600; margin-bottom:8px; }
+    .score-sub { color:var(--muted); font-size:.9rem; margin-bottom:24px; }
+    .breakdown { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 22px; text-align:left; margin-bottom:20px; }
+    .breakdown h3 { font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:12px; }
+    .bd-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; font-size:.88rem; }
+    .bd-row + .bd-row { border-top:1px solid var(--border); }
+    .bd-dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:8px; }
+    .history-panel { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 20px; text-align:left; margin-bottom:20px; }
+    .history-panel h3 { font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:12px; }
+    .hist-row { display:flex; justify-content:space-between; font-size:.82rem; padding:5px 0; color:var(--muted); }
+    .hist-row + .hist-row { border-top:1px solid var(--border); }
+    .hist-score { font-weight:700; color:var(--text); }
+    .score-btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .score-btn { padding:11px 28px; border-radius:10px; cursor:pointer; font-size:.9rem; font-weight:600; border:none; transition:opacity .15s; }
+    .score-btn:hover { opacity:.88; }
+    .score-btn.primary { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; }
+    .score-btn.secondary { background:var(--surface2); color:var(--text); border:1px solid var(--border); }
 
-    .question-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 28px 28px 24px;
-    }
-
-    .q-meta {
-      font-size: .72rem;
-      color: var(--muted);
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .q-tag {
-      padding: 2px 8px;
-      border-radius: 99px;
-      font-weight: 600;
-      font-size: .68rem;
-      text-transform: uppercase;
-      letter-spacing: .06em;
-    }
-    .q-tag.inc  { background: rgba(52,211,153,.15); color: var(--inc); }
-    .q-tag.bs   { background: rgba(96,165,250,.15); color: var(--bs); }
-    .q-tag.cf   { background: rgba(244,114,182,.15); color: var(--cf); }
-    .q-tag.link { background: rgba(245,158,11,.15);  color: var(--yellow); }
-
-    .q-text {
-      font-size: 1.05rem;
-      font-weight: 500;
-      line-height: 1.5;
-      margin-bottom: 22px;
-    }
-
-    .options {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .option-btn {
-      background: var(--surface2);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      cursor: pointer;
-      font-size: .9rem;
-      padding: 12px 16px;
-      text-align: left;
-      transition: border-color .15s, background .15s;
-    }
-    .option-btn:hover:not(:disabled) {
-      border-color: var(--accent);
-      background: rgba(79,142,247,.08);
-    }
-    .option-btn.correct {
-      border-color: var(--green);
-      background: rgba(34,197,94,.1);
-      color: var(--green);
-    }
-    .option-btn.wrong {
-      border-color: var(--red);
-      background: rgba(239,68,68,.1);
-      color: var(--red);
-    }
-    .option-btn:disabled { cursor: default; }
-
-    .feedback {
-      margin-top: 18px;
-      padding: 14px 16px;
-      border-radius: 10px;
-      font-size: .875rem;
-      line-height: 1.5;
-      display: none;
-    }
-    .feedback.correct { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.3); color: var(--green); }
-    .feedback.wrong   { background: rgba(239,68,68,.1);  border: 1px solid rgba(239,68,68,.3);  color: #fca5a5; }
-    .feedback.show    { display: block; }
-
-    .next-btn {
-      margin-top: 20px;
-      padding: 11px 28px;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      border: none;
-      border-radius: 10px;
-      color: #fff;
-      cursor: pointer;
-      font-size: .9rem;
-      font-weight: 600;
-      display: none;
-      transition: opacity .15s;
-    }
-    .next-btn:hover { opacity: .88; }
-    .next-btn.show  { display: inline-block; }
-
-    /* ── Score Screen ─────────────────────────────── */
-    #score-screen {
-      display: none;
-      max-width: 500px;
-      margin: 0 auto;
-      text-align: center;
-    }
-
-    .score-circle {
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      background: conic-gradient(var(--accent) var(--pct), var(--surface2) 0);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 24px;
-      position: relative;
-    }
-    .score-circle::before {
-      content: '';
-      position: absolute;
-      width: 108px;
-      height: 108px;
-      background: var(--surface);
-      border-radius: 50%;
-    }
-    .score-num {
-      position: relative;
-      z-index: 1;
-      font-size: 1.9rem;
-      font-weight: 700;
-    }
-
-    .score-label {
-      font-size: 1.2rem;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-    .score-sub {
-      color: var(--muted);
-      font-size: .9rem;
-      margin-bottom: 28px;
-    }
-
-    .breakdown {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 22px;
-      text-align: left;
-      margin-bottom: 24px;
-    }
-    .breakdown h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 14px; }
-    .breakdown-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: .88rem; }
-    .breakdown-row + .breakdown-row { border-top: 1px solid var(--border); }
-    .bd-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
-
-    .restart-btn {
-      padding: 12px 36px;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      border: none;
-      border-radius: 10px;
-      color: #fff;
-      cursor: pointer;
-      font-size: .95rem;
-      font-weight: 600;
-    }
-    .restart-btn:hover { opacity: .88; }
+    /* ── Review Screen ────────────────────────── */
+    #review-screen { display:none; max-width:760px; margin:0 auto; }
+    .review-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:10px; }
+    .review-header h2 { font-size:1.1rem; font-weight:700; }
+    .back-btn { padding:8px 18px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text); cursor:pointer; font-size:.85rem; }
+    .review-item { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 22px; margin-bottom:14px; }
+    .review-item.r-correct { border-left:3px solid var(--green); }
+    .review-item.r-wrong   { border-left:3px solid var(--red); }
+    .ri-meta { display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap; }
+    .ri-q { font-size:.9rem; font-weight:500; margin-bottom:12px; line-height:1.4; }
+    .ri-answers { font-size:.82rem; display:flex; flex-direction:column; gap:5px; margin-bottom:10px; }
+    .ri-ans { padding:6px 10px; border-radius:7px; }
+    .ri-ans.user-correct { background:rgba(34,197,94,.1); color:var(--green); }
+    .ri-ans.user-wrong   { background:rgba(239,68,68,.1);  color:var(--red); }
+    .ri-ans.was-correct  { background:rgba(34,197,94,.08); color:var(--green); border:1px dashed rgba(34,197,94,.4); }
+    .ri-exp { font-size:.82rem; color:var(--muted); line-height:1.5; border-top:1px solid var(--border); padding-top:10px; margin-top:4px; }
   </style>
 </head>
 <body>
 
-<h1>Three Statement Model Quiz</h1>
-<p class="subtitle">NovaTech Inc. — Fiscal Year 2024 ($ in millions)</p>
-
-<!-- ══ FINANCIALS ══════════════════════════════════════════════ -->
-<div class="financials">
-
-  <!-- Income Statement -->
-  <div class="stmt">
-    <div class="stmt-header inc">Income Statement</div>
-    <table>
-      <tr class="section"><td colspan="2">Revenue</td></tr>
-      <tr><td>Product Revenue</td><td>$1,240</td></tr>
-      <tr><td>Service Revenue</td><td>$360</td></tr>
-      <tr class="total"><td>Total Revenue</td><td>$1,600</td></tr>
-
-      <tr class="section"><td colspan="2">Costs</td></tr>
-      <tr><td>Cost of Goods Sold</td><td>($640)</td></tr>
-      <tr class="total"><td>Gross Profit</td><td>$960</td></tr>
-
-      <tr class="section"><td colspan="2">Operating Expenses</td></tr>
-      <tr><td>Research & Development</td><td>($180)</td></tr>
-      <tr><td>Sales & Marketing</td><td>($220)</td></tr>
-      <tr><td>General & Administrative</td><td>($110)</td></tr>
-      <tr><td>Depreciation & Amortization</td><td>($95)</td></tr>
-      <tr class="total"><td>Operating Income (EBIT)</td><td>$355</td></tr>
-
-      <tr class="section"><td colspan="2">Below the Line</td></tr>
-      <tr><td>Interest Expense</td><td>($40)</td></tr>
-      <tr><td>Interest Income</td><td>$8</td></tr>
-      <tr class="total"><td>Pre-Tax Income (EBT)</td><td>$323</td></tr>
-
-      <tr><td>Income Tax (22%)</td><td>($71)</td></tr>
-      <tr class="total pos"><td>Net Income</td><td>$252</td></tr>
-    </table>
+<div class="site-header">
+  <h1>Three Statement Model Quiz</h1>
+  <div class="controls">
+    <label class="toggle-wrap" id="timer-toggle">
+      <div class="toggle" id="timer-knob"></div>
+      45-sec timer
+    </label>
+    <span class="kbd-hint">1–4 / T / F / Enter to navigate</span>
   </div>
-
-  <!-- Balance Sheet -->
-  <div class="stmt">
-    <div class="stmt-header bs">Balance Sheet</div>
-    <table>
-      <tr class="section"><td colspan="2">Current Assets</td></tr>
-      <tr><td>Cash & Equivalents</td><td>$388</td></tr>
-      <tr><td>Accounts Receivable</td><td>$210</td></tr>
-      <tr><td>Inventory</td><td>$145</td></tr>
-      <tr><td>Prepaid Expenses</td><td>$32</td></tr>
-      <tr class="total"><td>Total Current Assets</td><td>$775</td></tr>
-
-      <tr class="section"><td colspan="2">Non-Current Assets</td></tr>
-      <tr><td>PP&E (net)</td><td>$620</td></tr>
-      <tr><td>Intangibles & Goodwill</td><td>$280</td></tr>
-      <tr class="total"><td>Total Assets</td><td>$1,675</td></tr>
-
-      <tr class="section"><td colspan="2">Current Liabilities</td></tr>
-      <tr><td>Accounts Payable</td><td>$130</td></tr>
-      <tr><td>Accrued Liabilities</td><td>$95</td></tr>
-      <tr><td>Short-Term Debt</td><td>$50</td></tr>
-      <tr class="total"><td>Total Current Liabilities</td><td>$275</td></tr>
-
-      <tr class="section"><td colspan="2">Non-Current Liabilities</td></tr>
-      <tr><td>Long-Term Debt</td><td>$400</td></tr>
-      <tr><td>Deferred Tax Liability</td><td>$48</td></tr>
-      <tr class="total"><td>Total Liabilities</td><td>$723</td></tr>
-
-      <tr class="section"><td colspan="2">Shareholders' Equity</td></tr>
-      <tr><td>Common Stock & APIC</td><td>$500</td></tr>
-      <tr><td>Retained Earnings</td><td>$452</td></tr>
-      <tr class="total pos"><td>Total Equity</td><td>$952</td></tr>
-      <tr class="total"><td>Total Liabilities + Equity</td><td>$1,675</td></tr>
-    </table>
-  </div>
-
-  <!-- Cash Flow Statement -->
-  <div class="stmt">
-    <div class="stmt-header cf">Cash Flow Statement</div>
-    <table>
-      <tr class="section"><td colspan="2">Operating Activities</td></tr>
-      <tr><td>Net Income</td><td>$252</td></tr>
-      <tr><td>(+) Depreciation & Amortization</td><td>$95</td></tr>
-      <tr><td>(+/–) Change in Accounts Receivable</td><td>($28)</td></tr>
-      <tr><td>(+/–) Change in Inventory</td><td>($15)</td></tr>
-      <tr><td>(+/–) Change in Accounts Payable</td><td>$18</td></tr>
-      <tr><td>(+/–) Change in Accrued Liabilities</td><td>$12</td></tr>
-      <tr class="total pos"><td>Cash from Operations (CFO)</td><td>$334</td></tr>
-
-      <tr class="section"><td colspan="2">Investing Activities</td></tr>
-      <tr><td>Capital Expenditures</td><td>($145)</td></tr>
-      <tr><td>Acquisition of Intangibles</td><td>($30)</td></tr>
-      <tr class="total neg"><td>Cash from Investing (CFI)</td><td>($175)</td></tr>
-
-      <tr class="section"><td colspan="2">Financing Activities</td></tr>
-      <tr><td>Debt Repayment</td><td>($60)</td></tr>
-      <tr><td>Dividends Paid</td><td>($45)</td></tr>
-      <tr><td>Share Repurchases</td><td>($30)</td></tr>
-      <tr class="total neg"><td>Cash from Financing (CFF)</td><td>($135)</td></tr>
-
-      <tr class="total pos"><td>Net Change in Cash</td><td>$24</td></tr>
-      <tr><td>Beginning Cash</td><td>$364</td></tr>
-      <tr class="total pos highlight"><td>Ending Cash</td><td>$388</td></tr>
-    </table>
-  </div>
-
 </div>
 
-<!-- ══ QUIZ ════════════════════════════════════════════════════ -->
+<div id="company-intro"></div>
+<div class="financials" id="financials"></div>
+
 <div id="quiz">
-  <div class="progress-bar-wrap">
-    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  <div class="quiz-topbar">
+    <span id="q-counter"></span>
+    <span class="streak-badge" id="streak-badge" style="display:none"></span>
   </div>
+  <div class="progress-wrap"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="timer-wrap" id="timer-wrap" style="display:none"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>
 
   <div class="question-card" id="question-card">
     <div class="q-meta">
-      <span id="q-counter"></span>
       <span class="q-tag" id="q-tag"></span>
+      <span class="q-type-badge" id="q-type-badge"></span>
     </div>
     <div class="q-text" id="q-text"></div>
-    <div class="options" id="options"></div>
+    <div id="answer-area"></div>
     <div class="feedback" id="feedback"></div>
     <button class="next-btn" id="next-btn">Next Question →</button>
   </div>
 </div>
 
-<!-- ══ SCORE SCREEN ════════════════════════════════════════════ -->
 <div id="score-screen">
-  <div class="score-circle" id="score-circle">
-    <div class="score-num" id="score-num"></div>
-  </div>
+  <div class="score-circle" id="score-circle"><div class="score-num" id="score-num"></div></div>
   <div class="score-label" id="score-label"></div>
-  <div class="score-sub" id="score-sub"></div>
-
+  <div class="score-sub"   id="score-sub"></div>
   <div class="breakdown">
     <h3>Category Breakdown</h3>
-    <div class="breakdown-row">
-      <span><span class="bd-dot" style="background:var(--inc)"></span>Income Statement</span>
-      <span id="bd-inc"></span>
-    </div>
-    <div class="breakdown-row">
-      <span><span class="bd-dot" style="background:var(--bs)"></span>Balance Sheet</span>
-      <span id="bd-bs"></span>
-    </div>
-    <div class="breakdown-row">
-      <span><span class="bd-dot" style="background:var(--cf)"></span>Cash Flow Statement</span>
-      <span id="bd-cf"></span>
-    </div>
-    <div class="breakdown-row">
-      <span><span class="bd-dot" style="background:var(--yellow)"></span>Statement Linkages</span>
-      <span id="bd-link"></span>
-    </div>
+    <div class="bd-row"><span><span class="bd-dot" style="background:var(--inc)"></span>Income Statement</span><span id="bd-inc"></span></div>
+    <div class="bd-row"><span><span class="bd-dot" style="background:var(--bs)"></span>Balance Sheet</span><span id="bd-bs"></span></div>
+    <div class="bd-row"><span><span class="bd-dot" style="background:var(--cf)"></span>Cash Flow Statement</span><span id="bd-cf"></span></div>
+    <div class="bd-row"><span><span class="bd-dot" style="background:var(--yellow)"></span>Statement Linkages</span><span id="bd-link"></span></div>
   </div>
+  <div class="history-panel" id="history-panel"></div>
+  <div class="score-btns">
+    <button class="score-btn secondary" onclick="showReview()">Review Answers</button>
+    <button class="score-btn primary"   onclick="startQuiz()">New Quiz</button>
+  </div>
+</div>
 
-  <button class="restart-btn" onclick="startQuiz()">Retake Quiz</button>
+<div id="review-screen">
+  <div class="review-header">
+    <h2>Answer Review</h2>
+    <button class="back-btn" onclick="backToScore()">← Back to Score</button>
+  </div>
+  <div id="review-list"></div>
 </div>
 
 <script>
-const QUESTIONS = [
-  // ── Income Statement ────────────────────────────────────────
-  {
-    tag: "inc", tagLabel: "Income Statement",
-    text: "What is NovaTech's Gross Profit Margin for FY2024?",
-    options: ["52.5%", "60.0%", "55.8%", "47.3%"],
-    answer: 1,
-    explanation: "Gross Profit Margin = Gross Profit / Revenue = $960 / $1,600 = 60.0%. This measures how efficiently the company produces its goods and services."
-  },
-  {
-    tag: "inc", tagLabel: "Income Statement",
-    text: "What is NovaTech's EBITDA for FY2024?",
-    options: ["$355", "$450", "$323", "$430"],
-    answer: 1,
-    explanation: "EBITDA = EBIT + D&A = $355 + $95 = $450M. D&A is added back to EBIT because it is a non-cash charge."
-  },
-  {
-    tag: "inc", tagLabel: "Income Statement",
-    text: "NovaTech's effective tax rate is 22%. Its income tax expense is closest to which value?",
-    options: ["$78M", "$71M", "$65M", "$88M"],
-    answer: 1,
-    explanation: "Tax = EBT × Rate = $323M × 22% ≈ $71M. The tax is applied to Pre-Tax Income (EBT), not EBIT."
-  },
-  {
-    tag: "inc", tagLabel: "Income Statement",
-    text: "Which line item flows directly from the Income Statement into the Cash Flow Statement as the starting point?",
-    options: ["Operating Income (EBIT)", "Pre-Tax Income (EBT)", "Net Income", "Gross Profit"],
-    answer: 2,
-    explanation: "Net Income is the top-line of the Cash Flow from Operations section. It is then adjusted for non-cash items and working capital changes."
-  },
+// ══════════════════════════════════════════════════════════════
+// COMPANY DATA
+// ══════════════════════════════════════════════════════════════
 
-  // ── Balance Sheet ───────────────────────────────────────────
-  {
-    tag: "bs", tagLabel: "Balance Sheet",
-    text: "Does NovaTech's Balance Sheet balance? What is Total Assets minus Total Liabilities?",
-    options: ["$923M — does NOT balance", "$952M — equals Total Equity", "$675M — does NOT balance", "$1,675M — equals Total Assets"],
-    answer: 1,
-    explanation: "Assets ($1,675) − Liabilities ($723) = $952M, which equals Shareholders' Equity. The accounting equation A = L + E is satisfied."
-  },
-  {
-    tag: "bs", tagLabel: "Balance Sheet",
-    text: "What is NovaTech's Current Ratio?",
-    options: ["1.8x", "2.8x", "3.1x", "1.2x"],
-    answer: 1,
-    explanation: "Current Ratio = Current Assets / Current Liabilities = $775 / $275 = 2.8x. A ratio above 1.0x means the company can cover its short-term obligations."
-  },
-  {
-    tag: "bs", tagLabel: "Balance Sheet",
-    text: "The ending Cash balance on the Cash Flow Statement is $388M. Where on the Balance Sheet should this appear?",
-    options: ["Under Long-Term Assets", "Under Cash & Equivalents in Current Assets", "Under Accounts Receivable", "Under Retained Earnings"],
-    answer: 1,
-    explanation: "Ending cash from the CFS flows directly into Cash & Equivalents on the Balance Sheet. This is one of the key linkages between the two statements."
-  },
-  {
-    tag: "bs", tagLabel: "Balance Sheet",
-    text: "NovaTech paid $45M in dividends and earned $252M in Net Income. By how much did Retained Earnings increase (assuming beginning RE was $245M)?",
-    options: ["$252M", "$207M", "$297M", "$245M"],
-    answer: 1,
-    explanation: "Change in Retained Earnings = Net Income − Dividends = $252M − $45M = $207M. Ending RE = $245M + $207M = $452M (matches the balance sheet)."
-  },
+// Row helpers
+const S = (l)           => ({type:'s',label:l});
+const R = (id,l,v)      => ({type:'r',id,label:l,value:v});
+const T = (id,l,v,cls)  => ({type:'t',id,label:l,value:v,cls:cls||''});
 
-  // ── Cash Flow Statement ─────────────────────────────────────
-  {
-    tag: "cf", tagLabel: "Cash Flow Statement",
-    text: "Why is Depreciation & Amortization ($95M) added back in the Cash Flow from Operations section?",
-    options: [
-      "It increases taxable income",
-      "It is a non-cash charge that reduced net income but did not use cash",
-      "It represents cash paid to maintain equipment",
-      "It is required by GAAP for all companies"
-    ],
-    answer: 1,
-    explanation: "D&A is a non-cash expense — it reduces net income but no cash actually leaves the business in the period. We add it back to reconcile net income to actual cash generated."
-  },
-  {
-    tag: "cf", tagLabel: "Cash Flow Statement",
-    text: "Accounts Receivable increased by $28M during the year. How does this appear in the Cash Flow Statement?",
-    options: [
-      "+$28M (source of cash)",
-      "−$28M (use of cash)",
-      "No effect on cash flows",
-      "+$14M (half recognized)"
-    ],
-    answer: 1,
-    explanation: "An increase in Accounts Receivable means revenue was recognized but cash was NOT yet collected — a use of cash. Working capital increases (assets up) are negative adjustments in CFO."
-  },
-  {
-    tag: "cf", tagLabel: "Cash Flow Statement",
-    text: "What is NovaTech's Free Cash Flow (FCF) for FY2024?",
-    options: ["$334M", "$189M", "$159M", "$252M"],
-    answer: 1,
-    explanation: "FCF = CFO − CapEx = $334M − $145M = $189M. Free Cash Flow measures cash available after maintaining and expanding the asset base."
-  },
-  {
-    tag: "cf", tagLabel: "Cash Flow Statement",
-    text: "Accounts Payable increased by $18M. How does this appear in the Cash Flow Statement?",
-    options: [
-      "−$18M (use of cash)",
-      "+$18M (source of cash)",
-      "Shown under investing activities",
-      "Ignored — it is a balance sheet item only"
-    ],
-    answer: 1,
-    explanation: "An increase in Accounts Payable means expenses were incurred but cash was NOT yet paid — a source of cash. Working capital increases (liabilities up) are positive adjustments in CFO."
-  },
+const COMPANIES = [
 
-  // ── Linkages ────────────────────────────────────────────────
-  {
-    tag: "link", tagLabel: "Statement Linkages",
-    text: "If NovaTech's Net Income increased by $50M (all else equal), what is the most direct first-order impact on the Balance Sheet?",
-    options: [
-      "Cash increases by $50M immediately",
-      "Retained Earnings increase by $50M",
-      "Accounts Receivable increases by $50M",
-      "Long-Term Debt decreases by $50M"
-    ],
-    answer: 1,
-    explanation: "Net Income flows into Retained Earnings on the Balance Sheet (before dividends). The cash impact depends on further CFS adjustments and may differ."
-  },
-  {
-    tag: "link", tagLabel: "Statement Linkages",
-    text: "NovaTech recorded $95M of D&A. What is the cumulative effect on all three statements?",
-    options: [
-      "IS: −$95M income; CFS: no change; BS: −$95M PP&E",
-      "IS: −$95M income; CFS: +$95M add-back, net zero; BS: −$95M PP&E, −$95M equity (via RE)",
-      "IS: no effect; CFS: −$95M; BS: +$95M PP&E",
-      "IS: −$95M income; CFS: −$95M; BS: no change"
-    ],
-    answer: 1,
-    explanation: "D&A reduces Net Income by $95M on IS → reduces Retained Earnings (equity) on BS → reduces PP&E (net) on BS. On CFS, it is added back, so the CASH impact nets to zero in CFO but the non-cash reduction hits both IS and BS."
-  },
-  {
-    tag: "link", tagLabel: "Statement Linkages",
-    text: "NovaTech spent $145M on capital expenditures. How does this transaction flow through all three statements?",
-    options: [
-      "IS: −$145M expense; CFS: −$145M; BS: no change",
-      "IS: no direct impact (D&A flows later); CFS: −$145M in CFI; BS: +$145M PP&E, −$145M Cash",
-      "IS: −$145M; CFS: +$145M add-back; BS: no change",
-      "IS: no impact; CFS: +$145M; BS: +$145M PP&E"
-    ],
-    answer: 1,
-    explanation: "CapEx is NOT immediately expensed on the IS (it is capitalized). On the CFS it appears as −$145M in investing activities. On the BS, PP&E increases by $145M and Cash decreases by $145M (assets swap)."
-  },
-  {
-    tag: "link", tagLabel: "Statement Linkages",
-    text: "What is the net change in cash for FY2024, and which line item on the Balance Sheet validates this?",
-    options: [
-      "$334M — equals CFO",
-      "$24M — the difference between Ending Cash ($388M) and Beginning Cash ($364M)",
-      "$388M — equals total ending cash",
-      "$175M — equals total investing outflows"
-    ],
-    answer: 1,
-    explanation: "Net Change in Cash = CFO + CFI + CFF = $334 − $175 − $135 = $24M. Beginning Cash was $364M, so Ending Cash = $388M. This ties directly to Cash & Equivalents on the Balance Sheet."
+// ── 1. NovaTech Inc. ──────────────────────────────────────────
+{
+  name: 'NovaTech Inc.',
+  sector: 'tech',
+  sectorLabel: 'Technology',
+  period: 'FY2024',
+  description: 'Mid-cap enterprise software & hardware company, $1.6B in revenue.',
+
+  is: [
+    S('Revenue'),
+    R('is-prod','Product Revenue','$1,240'),
+    R('is-svc','Service Revenue','$360'),
+    T('is-rev','Total Revenue','$1,600','pos'),
+    S('Costs'),
+    R('is-cogs','Cost of Goods Sold','($640)'),
+    T('is-gp','Gross Profit','$960','pos'),
+    S('Operating Expenses'),
+    R('is-rd','Research & Development','($180)'),
+    R('is-sm','Sales & Marketing','($220)'),
+    R('is-ga','General & Administrative','($110)'),
+    R('is-da','Depreciation & Amortization','($95)'),
+    T('is-ebit','Operating Income (EBIT)','$355','pos'),
+    S('Below the Line'),
+    R('is-int-exp','Interest Expense','($40)'),
+    R('is-int-inc','Interest Income','$8'),
+    T('is-ebt','Pre-Tax Income (EBT)','$323','pos'),
+    R('is-tax','Income Tax (22%)','($71)'),
+    T('is-ni','Net Income','$252','pos'),
+  ],
+  bs: [
+    S('Current Assets'),
+    R('bs-cash','Cash & Equivalents','$388'),
+    R('bs-ar','Accounts Receivable','$210'),
+    R('bs-inv','Inventory','$145'),
+    R('bs-pre','Prepaid Expenses','$32'),
+    T('bs-ca','Total Current Assets','$775',''),
+    S('Non-Current Assets'),
+    R('bs-ppe','PP&E (net)','$620'),
+    R('bs-int','Intangibles & Goodwill','$280'),
+    T('bs-ta','Total Assets','$1,675',''),
+    S('Current Liabilities'),
+    R('bs-ap','Accounts Payable','$130'),
+    R('bs-acc','Accrued Liabilities','$95'),
+    R('bs-std','Short-Term Debt','$50'),
+    T('bs-cl','Total Current Liabilities','$275',''),
+    S('Non-Current Liabilities'),
+    R('bs-ltd','Long-Term Debt','$400'),
+    R('bs-dtl','Deferred Tax Liability','$48'),
+    T('bs-tl','Total Liabilities','$723',''),
+    S("Shareholders' Equity"),
+    R('bs-cs','Common Stock & APIC','$500'),
+    R('bs-re','Retained Earnings','$452'),
+    T('bs-eq','Total Equity','$952','pos'),
+    T('bs-tle','Total Liabilities + Equity','$1,675',''),
+  ],
+  cf: [
+    S('Operating Activities'),
+    R('cf-ni','Net Income','$252'),
+    R('cf-da','(+) Depreciation & Amortization','$95'),
+    R('cf-ar','(+/–) Δ Accounts Receivable','($28)'),
+    R('cf-inv','(+/–) Δ Inventory','($15)'),
+    R('cf-ap','(+/–) Δ Accounts Payable','$18'),
+    R('cf-acc','(+/–) Δ Accrued Liabilities','$12'),
+    T('cf-cfo','Cash from Operations (CFO)','$334','pos'),
+    S('Investing Activities'),
+    R('cf-capex','Capital Expenditures','($145)'),
+    R('cf-acq','Acquisition of Intangibles','($30)'),
+    T('cf-cfi','Cash from Investing (CFI)','($175)','neg'),
+    S('Financing Activities'),
+    R('cf-debt','Debt Repayment','($60)'),
+    R('cf-div','Dividends Paid','($45)'),
+    R('cf-repo','Share Repurchases','($30)'),
+    T('cf-cff','Cash from Financing (CFF)','($135)','neg'),
+    T('cf-net','Net Change in Cash','$24','pos'),
+    R('cf-beg','Beginning Cash','$364'),
+    T('cf-end','Ending Cash','$388','pos'),
+  ],
+
+  questions: [
+    { type:'mcq', cat:'inc', catLabel:'Income Statement',
+      text:"What is NovaTech's Gross Profit Margin for FY2024?",
+      options:['52.5%','60.0%','55.8%','47.3%'], answer:1,
+      hl:['is-gp','is-rev'],
+      explain:"Gross Profit Margin = Gross Profit / Revenue = $960 / $1,600 = 60.0%. This benchmarks production efficiency." },
+    { type:'mcq', cat:'inc', catLabel:'Income Statement',
+      text:"What is NovaTech's EBITDA for FY2024?",
+      options:['$355M','$450M','$430M','$323M'], answer:1,
+      hl:['is-ebit','is-da'],
+      explain:"EBITDA = EBIT + D&A = $355 + $95 = $450M. D&A is a non-cash charge, so adding it back approximates operating cash generation." },
+    { type:'tf', cat:'inc', catLabel:'Income Statement',
+      text:"NovaTech's net income margin exceeds 15%.",
+      answer:true,
+      hl:['is-ni','is-rev'],
+      explain:"Net Margin = $252 / $1,600 = 15.75%. Just above 15%, so the statement is TRUE." },
+    { type:'mcq', cat:'inc', catLabel:'Income Statement',
+      text:"Which line item is the starting point of the Cash Flow Statement?",
+      options:['Operating Income (EBIT)','Pre-Tax Income (EBT)','Net Income','Gross Profit'], answer:2,
+      hl:['is-ni','cf-ni'],
+      explain:"Net Income is the top line of the operating activities section in the CFS. It is then adjusted for non-cash items and working capital changes." },
+    { type:'mcq', cat:'bs', catLabel:'Balance Sheet',
+      text:"What is NovaTech's Current Ratio?",
+      options:['1.8x','3.1x','2.8x','2.2x'], answer:2,
+      hl:['bs-ca','bs-cl'],
+      explain:"Current Ratio = Current Assets / Current Liabilities = $775 / $275 = 2.8x. A ratio above 1.0x signals adequate short-term liquidity." },
+    { type:'mcq', cat:'bs', catLabel:'Balance Sheet',
+      text:"Does NovaTech's Balance Sheet balance? Total Assets minus Total Liabilities equals:",
+      options:['$923M — does NOT balance','$952M — equals Total Equity','$675M — does NOT balance','$1,675M — equals Total Assets'], answer:1,
+      hl:['bs-ta','bs-tl','bs-eq'],
+      explain:"Assets ($1,675) − Liabilities ($723) = $952M = Total Equity. The accounting equation A = L + E is satisfied." },
+    { type:'tf', cat:'bs', catLabel:'Balance Sheet',
+      text:"NovaTech's total debt (short-term + long-term) exceeds its cash balance.",
+      answer:true,
+      hl:['bs-cash','bs-std','bs-ltd'],
+      explain:"Total debt = $50 + $400 = $450M. Cash = $388M. $450M > $388M → TRUE. The company carries more debt than cash on hand." },
+    { type:'fill', cat:'bs', catLabel:'Balance Sheet',
+      text:"NovaTech paid $45M in dividends and earned $252M Net Income. If beginning Retained Earnings was $245M, what is ending RE? (Enter millions)",
+      answer:452, tolerance:1, prefix:'$', suffix:'M',
+      hl:['bs-re','is-ni','cf-div'],
+      explain:"Change in RE = NI − Dividends = $252 − $45 = $207M. Ending RE = $245 + $207 = $452M, which ties to the balance sheet." },
+    { type:'mcq', cat:'cf', catLabel:'Cash Flow Statement',
+      text:"Why is D&A ($95M) added back in Cash from Operations?",
+      options:['It increases taxable income','It is a non-cash charge that reduced Net Income but used no cash','It represents cash paid for maintenance','It is required by GAAP for all industries'], answer:1,
+      hl:['cf-da','is-da'],
+      explain:"D&A is a non-cash expense. It reduces net income on the IS but no cash left the company. We add it back to reconcile net income to actual cash generated." },
+    { type:'tf', cat:'cf', catLabel:'Cash Flow Statement',
+      text:"An increase in Accounts Receivable is a source of cash in the operating activities section.",
+      answer:false,
+      hl:['cf-ar','bs-ar'],
+      explain:"FALSE. An AR increase means revenue was recognized but cash was NOT yet collected — a use of cash (negative adjustment). Source of cash would be an AR decrease." },
+    { type:'fill', cat:'cf', catLabel:'Cash Flow Statement',
+      text:"What is NovaTech's Free Cash Flow (CFO minus CapEx)? (Enter millions)",
+      answer:189, tolerance:2, prefix:'$', suffix:'M',
+      hl:['cf-cfo','cf-capex'],
+      explain:"FCF = CFO − CapEx = $334 − $145 = $189M. FCF measures cash available after maintaining/expanding the asset base." },
+    { type:'fill', cat:'cf', catLabel:'Cash Flow Statement',
+      text:"What is the net change in cash for FY2024? (CFO + CFI + CFF, enter millions)",
+      answer:24, tolerance:1, prefix:'$', suffix:'M',
+      hl:['cf-cfo','cf-cfi','cf-cff','cf-net'],
+      explain:"Net Change = $334 − $175 − $135 = $24M. Beginning Cash $364M + $24M = $388M Ending Cash, which ties to the balance sheet." },
+    { type:'mcq', cat:'link', catLabel:'Statement Linkages',
+      text:"NovaTech spent $145M on CapEx. How does this flow across all three statements?",
+      options:[
+        'IS: −$145M expense; CFS: −$145M; BS: no change',
+        'IS: no direct impact (depreciated later); CFS: −$145M in CFI; BS: +$145M PP&E, −$145M Cash',
+        'IS: −$145M; CFS: +$145M add-back; BS: no change',
+        'IS: no impact; CFS: +$145M; BS: +$145M PP&E'
+      ], answer:1,
+      hl:['cf-capex','bs-ppe','bs-cash'],
+      explain:"CapEx is capitalized (not immediately expensed). It hits CFI as −$145M, increases PP&E on the BS by $145M, and reduces Cash by $145M (an asset swap)." },
+    { type:'mcq', cat:'link', catLabel:'Statement Linkages',
+      text:"D&A of $95M affects all three statements. Which description is correct?",
+      options:[
+        'IS: no effect; CFS: −$95M; BS: +$95M PP&E',
+        'IS: −$95M income; CFS: +$95M add-back (nets to zero cash); BS: −$95M PP&E, −$95M equity via RE',
+        'IS: −$95M; CFS: −$95M; BS: no change',
+        'IS: −$95M; CFS: +$95M; BS: no change'
+      ], answer:1,
+      hl:['is-da','cf-da','bs-ppe','bs-re'],
+      explain:"D&A reduces IS net income → reduces RE (equity) on BS → reduces PP&E on BS. On the CFS it's added back, so the cash impact in CFO nets to zero — but the non-cash reduction hits both IS and BS." },
+    { type:'tf', cat:'link', catLabel:'Statement Linkages',
+      text:"NovaTech's ending cash on the Cash Flow Statement should equal the Cash & Equivalents line on the Balance Sheet.",
+      answer:true,
+      hl:['cf-end','bs-cash'],
+      explain:"TRUE. Ending Cash on the CFS ($388M) must tie directly to Cash & Equivalents on the BS ($388M). This is one of the core linkages between the two statements." },
+  ]
+},
+
+// ── 2. PharmaCore Ltd. ────────────────────────────────────────
+{
+  name: 'PharmaCore Ltd.',
+  sector: 'pharma',
+  sectorLabel: 'Pharmaceuticals',
+  period: 'FY2024',
+  description: 'Large-cap biopharma company; $2.1B revenue driven by drug sales and IP licensing.',
+
+  is: [
+    S('Revenue'),
+    R('is-drug','Drug Sales','$1,750'),
+    R('is-royal','Royalties & Licensing','$350'),
+    T('is-rev','Total Revenue','$2,100','pos'),
+    S('Costs'),
+    R('is-cogs','Cost of Goods Sold','($420)'),
+    T('is-gp','Gross Profit','$1,680','pos'),
+    S('Operating Expenses'),
+    R('is-rd','Research & Development','($630)'),
+    R('is-sm','Sales & Marketing','($280)'),
+    R('is-ga','General & Administrative','($140)'),
+    R('is-da','Depreciation & Amortization','($60)'),
+    T('is-ebit','Operating Income (EBIT)','$570','pos'),
+    S('Below the Line'),
+    R('is-int-exp','Interest Expense','($25)'),
+    R('is-int-inc','Interest Income','$15'),
+    T('is-ebt','Pre-Tax Income (EBT)','$560','pos'),
+    R('is-tax','Income Tax (21%)','($118)'),
+    T('is-ni','Net Income','$442','pos'),
+  ],
+  bs: [
+    S('Current Assets'),
+    R('bs-cash','Cash & Equivalents','$890'),
+    R('bs-ar','Accounts Receivable','$310'),
+    R('bs-inv','Inventory','$85'),
+    R('bs-pre','Prepaid Expenses','$45'),
+    T('bs-ca','Total Current Assets','$1,330',''),
+    S('Non-Current Assets'),
+    R('bs-ppe','PP&E (net)','$480'),
+    R('bs-ip','Patents & Intangibles','$1,200'),
+    R('bs-gw','Goodwill','$350'),
+    T('bs-ta','Total Assets','$3,360',''),
+    S('Current Liabilities'),
+    R('bs-ap','Accounts Payable','$95'),
+    R('bs-acc','Accrued Liabilities','$120'),
+    T('bs-cl','Total Current Liabilities','$215',''),
+    S('Non-Current Liabilities'),
+    R('bs-ltd','Long-Term Debt','$600'),
+    R('bs-dtl','Deferred Tax Liability','$85'),
+    T('bs-tl','Total Liabilities','$900',''),
+    S("Shareholders' Equity"),
+    R('bs-cs','Common Stock & APIC','$800'),
+    R('bs-re','Retained Earnings','$1,660'),
+    T('bs-eq','Total Equity','$2,460','pos'),
+    T('bs-tle','Total Liabilities + Equity','$3,360',''),
+  ],
+  cf: [
+    S('Operating Activities'),
+    R('cf-ni','Net Income','$442'),
+    R('cf-da','(+) Depreciation & Amortization','$60'),
+    R('cf-ar','(+/–) Δ Accounts Receivable','($40)'),
+    R('cf-inv','(+/–) Δ Inventory','($10)'),
+    R('cf-ap','(+/–) Δ Accounts Payable','$15'),
+    R('cf-acc','(+/–) Δ Accrued Liabilities','$18'),
+    T('cf-cfo','Cash from Operations (CFO)','$485','pos'),
+    S('Investing Activities'),
+    R('cf-capex','Capital Expenditures','($75)'),
+    R('cf-ip','Patent & IP Acquisitions','($120)'),
+    T('cf-cfi','Cash from Investing (CFI)','($195)','neg'),
+    S('Financing Activities'),
+    R('cf-div','Dividends Paid','($180)'),
+    R('cf-repo','Share Repurchases','($50)'),
+    T('cf-cff','Cash from Financing (CFF)','($230)','neg'),
+    T('cf-net','Net Change in Cash','$60','pos'),
+    R('cf-beg','Beginning Cash','$830'),
+    T('cf-end','Ending Cash','$890','pos'),
+  ],
+
+  questions: [
+    { type:'mcq', cat:'inc', catLabel:'Income Statement',
+      text:"What is PharmaCore's Gross Profit Margin for FY2024?",
+      options:['65.0%','75.0%','80.0%','72.5%'], answer:2,
+      hl:['is-gp','is-rev'],
+      explain:"Gross Profit Margin = $1,680 / $2,100 = 80.0%. Pharma companies typically have high gross margins because drug manufacturing costs are low relative to selling prices." },
+    { type:'mcq', cat:'inc', catLabel:'Income Statement',
+      text:"R&D spending as a percentage of revenue is approximately:",
+      options:['20%','25%','30%','35%'], answer:2,
+      hl:['is-rd','is-rev'],
+      explain:"R&D % = $630 / $2,100 = 30%. Pharma companies invest heavily in R&D to develop new drugs; this is far higher than most other industries." },
+    { type:'tf', cat:'inc', catLabel:'Income Statement',
+      text:"PharmaCore's EBIT margin exceeds 25%.",
+      answer:true,
+      hl:['is-ebit','is-rev'],
+      explain:"EBIT Margin = $570 / $2,100 = 27.1% > 25%. TRUE. Even after heavy R&D, the high gross margin leaves meaningful operating profit." },
+    { type:'fill', cat:'inc', catLabel:'Income Statement',
+      text:"Calculate PharmaCore's Net Income. (EBT = $560M, tax rate = 21%; enter millions)",
+      answer:442, tolerance:2, prefix:'$', suffix:'M',
+      hl:['is-ebt','is-tax','is-ni'],
+      explain:"Net Income = EBT × (1 − tax rate) = $560 × 0.79 ≈ $442M. Tax = $560 × 0.21 = $117.6M ≈ $118M, so NI = $560 − $118 = $442M." },
+    { type:'mcq', cat:'bs', catLabel:'Balance Sheet',
+      text:"What is PharmaCore's Current Ratio?",
+      options:['3.2x','4.8x','6.2x','8.1x'], answer:2,
+      hl:['bs-ca','bs-cl'],
+      explain:"Current Ratio = $1,330 / $215 = 6.2x. PharmaCore has an exceptionally strong liquidity position, driven by its large cash balance." },
+    { type:'tf', cat:'bs', catLabel:'Balance Sheet',
+      text:"PharmaCore's patents & intangibles plus goodwill exceed its total shareholders' equity.",
+      answer:false,
+      hl:['bs-ip','bs-gw','bs-eq'],
+      explain:"Patents + Goodwill = $1,200 + $350 = $1,550M. Total Equity = $2,460M. $1,550M < $2,460M → FALSE. Equity well exceeds intangible assets." },
+    { type:'mcq', cat:'bs', catLabel:'Balance Sheet',
+      text:"Why does PharmaCore carry $1,200M in Patents & Intangibles on its Balance Sheet?",
+      options:[
+        'It reflects the market value of its drug pipeline',
+        'Purchased patents and IP are capitalized as intangible assets and amortized over their useful life',
+        'It represents internally developed R&D costs expensed over time',
+        'Patents are always valued at fair market value on the BS'
+      ], answer:1,
+      hl:['bs-ip'],
+      explain:"Acquired patents/IP are capitalized and amortized. Internally developed R&D is expensed as incurred (under GAAP). The $1,200M reflects purchased intellectual property at amortized cost." },
+    { type:'fill', cat:'cf', catLabel:'Cash Flow Statement',
+      text:"What is PharmaCore's Cash from Operations (CFO)? (NI $442 + D&A $60 − ΔAR $40 − ΔInv $10 + ΔAP $15 + ΔAcc $18; enter millions)",
+      answer:485, tolerance:2, prefix:'$', suffix:'M',
+      hl:['cf-cfo','cf-ni','cf-da'],
+      explain:"CFO = $442 + $60 − $40 − $10 + $15 + $18 = $485M. CFO exceeds net income largely due to the D&A add-back." },
+    { type:'tf', cat:'cf', catLabel:'Cash Flow Statement',
+      text:"Patent & IP acquisitions of $120M appear in the operating activities section of the CFS.",
+      answer:false,
+      hl:['cf-ip','cf-cfi'],
+      explain:"FALSE. Acquisitions of intangible assets are investing activities (CFI). Only day-to-day operational cash flows belong in CFO." },
+    { type:'fill', cat:'cf', catLabel:'Cash Flow Statement',
+      text:"What is PharmaCore's Free Cash Flow (CFO minus CapEx only, excluding IP acquisitions)? (Enter millions)",
+      answer:410, tolerance:2, prefix:'$', suffix:'M',
+      hl:['cf-cfo','cf-capex'],
+      explain:"FCF = CFO − CapEx = $485 − $75 = $410M. IP acquisitions are often excluded from FCF since they are discretionary investments." },
+    { type:'mcq', cat:'cf', catLabel:'Cash Flow Statement',
+      text:"PharmaCore paid $180M in dividends. What is the approximate dividend payout ratio?",
+      options:['25%','33%','41%','52%'], answer:2,
+      hl:['cf-div','is-ni'],
+      explain:"Payout Ratio = Dividends / Net Income = $180 / $442 = 40.7% ≈ 41%. PharmaCore returns roughly 40 cents of every dollar earned to shareholders." },
+    { type:'fill', cat:'cf', catLabel:'Cash Flow Statement',
+      text:"What is the net change in cash for FY2024? (CFO + CFI + CFF; enter millions)",
+      answer:60, tolerance:1, prefix:'$', suffix:'M',
+      hl:['cf-net','cf-cfo','cf-cfi','cf-cff'],
+      explain:"Net Change = $485 − $195 − $230 = $60M. Beginning Cash $830M + $60M = $890M Ending Cash, tying to the balance sheet." },
+    { type:'mcq', cat:'link', catLabel:'Statement Linkages',
+      text:"If PharmaCore's Net Income increased by $100M (all else equal), what is the most direct first-order impact on the Balance Sheet?",
+      options:[
+        'Cash increases by $100M immediately',
+        'Retained Earnings increase by $100M',
+        'Accounts Receivable increases by $100M',
+        'Long-Term Debt decreases by $100M'
+      ], answer:1,
+      hl:['is-ni','bs-re'],
+      explain:"Net Income flows into Retained Earnings (part of equity) on the BS. The cash impact depends on CFS adjustments and may differ from the NI figure." },
+    { type:'tf', cat:'link', catLabel:'Statement Linkages',
+      text:"Higher Net Income always results in higher Cash from Operations.",
+      answer:false,
+      hl:['is-ni','cf-cfo'],
+      explain:"FALSE. Working capital changes can offset higher earnings. For example, if AR grows rapidly (revenue recognized but uncollected), CFO can be lower than net income despite strong profits." },
+    { type:'mcq', cat:'link', catLabel:'Statement Linkages',
+      text:"PharmaCore's ending cash ($890M) ties to which Balance Sheet line item?",
+      options:['Prepaid Expenses','Accounts Receivable','Cash & Equivalents','Retained Earnings'], answer:2,
+      hl:['cf-end','bs-cash'],
+      explain:"Ending Cash on the CFS must equal Cash & Equivalents on the BS. This is a fundamental check that the three statements are properly linked." },
+  ]
+},
+
+// ── 3. RetailMax Corp. ────────────────────────────────────────
+{
+  name: 'RetailMax Corp.',
+  sector: 'retail',
+  sectorLabel: 'Retail',
+  period: 'FY2024',
+  description: 'National big-box retailer with 320 stores; $4.8B revenue across in-store and online channels.',
+
+  is: [
+    S('Revenue'),
+    R('is-store','Store Sales','$4,200'),
+    R('is-online','Online Sales','$600'),
+    T('is-rev','Total Revenue','$4,800','pos'),
+    S('Costs'),
+    R('is-cogs','Cost of Goods Sold','($3,120)'),
+    T('is-gp','Gross Profit','$1,680','pos'),
+    S('Operating Expenses'),
+    R('is-sga','SG&A Expenses','($980)'),
+    R('is-da','Depreciation & Amortization','($120)'),
+    T('is-ebit','Operating Income (EBIT)','$580','pos'),
+    S('Below the Line'),
+    R('is-int-exp','Interest Expense','($55)'),
+    R('is-int-inc','Interest Income','$5'),
+    T('is-ebt','Pre-Tax Income (EBT)','$530','pos'),
+    R('is-tax','Income Tax (24%)','($127)'),
+    T('is-ni','Net Income','$403','pos'),
+  ],
+  bs: [
+    S('Current Assets'),
+    R('bs-cash','Cash & Equivalents','$320'),
+    R('bs-ar','Accounts Receivable','$180'),
+    R('bs-inv','Inventory','$580'),
+    R('bs-pre','Prepaid Expenses','$40'),
+    T('bs-ca','Total Current Assets','$1,120',''),
+    S('Non-Current Assets'),
+    R('bs-ppe','PP&E (net)','$1,050'),
+    R('bs-int','Brand & Intangibles','$180'),
+    T('bs-ta','Total Assets','$2,350',''),
+    S('Current Liabilities'),
+    R('bs-ap','Accounts Payable','$420'),
+    R('bs-acc','Accrued Liabilities','$160'),
+    R('bs-std','Short-Term Debt','$100'),
+    T('bs-cl','Total Current Liabilities','$680',''),
+    S('Non-Current Liabilities'),
+    R('bs-ltd','Long-Term Debt','$750'),
+    R('bs-dtl','Deferred Tax Liability','$65'),
+    T('bs-tl','Total Liabilities','$1,495',''),
+    S("Shareholders' Equity"),
+    R('bs-cs','Common Stock & APIC','$400'),
+    R('bs-re','Retained Earnings','$455'),
+    T('bs-eq','Total Equity','$855','pos'),
+    T('bs-tle','Total Liabilities + Equity','$2,350',''),
+  ],
+  cf: [
+    S('Operating Activities'),
+    R('cf-ni','Net Income','$403'),
+    R('cf-da','(+) Depreciation & Amortization','$120'),
+    R('cf-ar','(+/–) Δ Accounts Receivable','($20)'),
+    R('cf-inv','(+/–) Δ Inventory','$30'),
+    R('cf-ap','(+/–) Δ Accounts Payable','$45'),
+    R('cf-acc','(+/–) Δ Accrued Liabilities','$22'),
+    T('cf-cfo','Cash from Operations (CFO)','$600','pos'),
+    S('Investing Activities'),
+    R('cf-capex','Capital Expenditures','($185)'),
+    T('cf-cfi','Cash from Investing (CFI)','($185)','neg'),
+    S('Financing Activities'),
+    R('cf-debt','Debt Repayment','($80)'),
+    R('cf-div','Dividends Paid','($95)'),
+    R('cf-repo','Share Repurchases','($60)'),
+    T('cf-cff','Cash from Financing (CFF)','($235)','neg'),
+    T('cf-net','Net Change in Cash','$180','pos'),
+    R('cf-beg','Beginning Cash','$140'),
+    T('cf-end','Ending Cash','$320','pos'),
+  ],
+
+  questions: [
+    { type:'mcq', cat:'inc', catLabel:'Income Statement',
+      text:"What is RetailMax's Gross Profit Margin for FY2024?",
+      options:['42.0%','35.0%','28.5%','50.0%'], answer:1,
+      hl:['is-gp','is-rev'],
+      explain:"Gross Profit Margin = $1,680 / $4,800 = 35.0%. Retail typically shows lower gross margins than tech or pharma because COGS (merchandise cost) is the dominant cost driver." },
+    { type:'fill', cat:'inc', catLabel:'Income Statement',
+      text:"What is RetailMax's EBITDA? (EBIT + D&A; enter millions)",
+      answer:700, tolerance:2, prefix:'$', suffix:'M',
+      hl:['is-ebit','is-da'],
+      explain:"EBITDA = EBIT + D&A = $580 + $120 = $700M. D&A is high because RetailMax owns significant store PP&E ($1,050M)." },
+    { type:'tf', cat:'inc', catLabel:'Income Statement',
+      text:"RetailMax's net income margin exceeds 10%.",
+      answer:false,
+      hl:['is-ni','is-rev'],
+      explain:"Net Margin = $403 / $4,800 = 8.4% < 10%. FALSE. Retailers typically run thin net margins due to high COGS and SG&A (store operations, logistics, etc.)." },
+    { type:'mcq', cat:'inc', catLabel:'Income Statement',
+      text:"Why is RetailMax's gross margin (35%) much lower than PharmaCore's (80%)?",
+      options:[
+        'RetailMax has higher interest expenses',
+        'Retail is merchandise-intensive; COGS dominates revenue (65% here)',
+        'RetailMax pays higher taxes',
+        'Online sales dilute the gross margin artificially'
+      ], answer:1,
+      hl:['is-cogs','is-gp'],
+      explain:"Retail is a low-margin, high-volume business. Merchandise procurement (COGS) is the core cost — $3,120M out of $4,800M revenue. Compare this to pharma where COGS is only 20% of revenue." },
+    { type:'mcq', cat:'bs', catLabel:'Balance Sheet',
+      text:"RetailMax's Accounts Payable ($420M) is very high relative to revenue. What does this typically indicate?",
+      options:[
+        'The company is unable to pay its suppliers',
+        'The company is using supplier financing — paying slowly to preserve cash',
+        'AP should be classified as long-term debt',
+        'High AP means the company has weak bargaining power'
+      ], answer:1,
+      hl:['bs-ap'],
+      explain:"Large retailers use their bargaining power to extend supplier payment terms (e.g., net 60–90 days). High AP is a feature, not a bug — it is effectively free short-term financing." },
+    { type:'mcq', cat:'bs', catLabel:'Balance Sheet',
+      text:"What is RetailMax's Current Ratio?",
+      options:['2.1x','1.65x','0.85x','3.0x'], answer:1,
+      hl:['bs-ca','bs-cl'],
+      explain:"Current Ratio = $1,120 / $680 = 1.65x. Decent liquidity, though retailers often run lower current ratios because of high AP (which is manageable given steady cash flows)." },
+    { type:'tf', cat:'bs', catLabel:'Balance Sheet',
+      text:"RetailMax's current ratio is above 2.0x.",
+      answer:false,
+      hl:['bs-ca','bs-cl'],
+      explain:"FALSE. Current Ratio = $1,120 / $680 = 1.65x. Below 2.0x, though still above 1.0x indicating positive working capital." },
+    { type:'mcq', cat:'cf', catLabel:'Cash Flow Statement',
+      text:"Inventory decreased by $30M during the year. How does this appear in Cash from Operations?",
+      options:['−$30M (use of cash)','No effect','Already captured in COGS','+$30M (source of cash)'], answer:3,
+      hl:['cf-inv','bs-inv'],
+      explain:"A decrease in inventory means goods were sold without replenishment — cash was effectively 'freed up'. Decreases in current assets are sources of cash (+) in CFO." },
+    { type:'fill', cat:'cf', catLabel:'Cash Flow Statement',
+      text:"What is RetailMax's Cash from Operations (CFO)? (NI $403 + D&A $120 − ΔAR $20 + ΔInv $30 + ΔAP $45 + ΔAcc $22; enter millions)",
+      answer:600, tolerance:2, prefix:'$', suffix:'M',
+      hl:['cf-cfo'],
+      explain:"CFO = $403 + $120 − $20 + $30 + $45 + $22 = $600M. Working capital management (especially the AP and inventory movements) materially boosts CFO above net income." },
+    { type:'mcq', cat:'cf', catLabel:'Cash Flow Statement',
+      text:"What is RetailMax's Free Cash Flow (FCF)?",
+      options:['$600M','$415M','$180M','$403M'], answer:1,
+      hl:['cf-cfo','cf-capex'],
+      explain:"FCF = CFO − CapEx = $600 − $185 = $415M. RetailMax generates strong FCF despite heavy CapEx on store buildouts and maintenance." },
+    { type:'tf', cat:'cf', catLabel:'Cash Flow Statement',
+      text:"Capital expenditures of $185M appear as an operating expense on the Income Statement.",
+      answer:false,
+      hl:['cf-capex','is-da'],
+      explain:"FALSE. CapEx is capitalized on the Balance Sheet (PP&E) and then expensed gradually as D&A over the asset's useful life. Only D&A hits the IS, not the full CapEx." },
+    { type:'fill', cat:'link', catLabel:'Statement Linkages',
+      text:"What is the net change in cash for FY2024? (CFO + CFI + CFF; enter millions)",
+      answer:180, tolerance:2, prefix:'$', suffix:'M',
+      hl:['cf-net','cf-cfo','cf-cfi','cf-cff'],
+      explain:"Net Change = $600 − $185 − $235 = $180M. Beginning Cash $140M + $180M = $320M Ending Cash, which ties to the balance sheet." },
+    { type:'mcq', cat:'link', catLabel:'Statement Linkages',
+      text:"RetailMax paid $95M in dividends and earned $403M in Net Income. By how much did Retained Earnings change?",
+      options:['$403M','$308M','$358M','$95M'], answer:1,
+      hl:['bs-re','is-ni','cf-div'],
+      explain:"Change in RE = NI − Dividends = $403 − $95 = $308M. Retained Earnings on the BS roll forward: Prior RE + NI − Dividends = Ending RE." },
+    { type:'mcq', cat:'link', catLabel:'Statement Linkages',
+      text:"The Ending Cash on the CFS is $320M. Which Balance Sheet line must equal this amount?",
+      options:['Accounts Receivable','Retained Earnings','Cash & Equivalents','Prepaid Expenses'], answer:2,
+      hl:['cf-end','bs-cash'],
+      explain:"Ending Cash on the CFS ($320M) ties directly to Cash & Equivalents on the BS ($320M). If these don't match, the model has an error." },
+    { type:'tf', cat:'link', catLabel:'Statement Linkages',
+      text:"An increase in a current liability (e.g., Accounts Payable) represents a use of cash in the operating activities section.",
+      answer:false,
+      hl:['cf-ap','bs-ap'],
+      explain:"FALSE. An increase in a current liability (you owe more than before) is a source of cash — cash you haven't yet paid out. Uses of cash occur when current liabilities decrease." },
+  ]
+}
+
+]; // end COMPANIES
+
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+let company, shuffledQs, current, score, streak, answered, userAnswers;
+let timerOn = false, timerInterval = null, timerRemaining = 0;
+const TIMER_SECS = 45;
+
+// ══════════════════════════════════════════════════════════════
+// SHUFFLE UTILITIES
+// ══════════════════════════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
   }
-];
+  return a;
+}
 
-// ── State ──────────────────────────────────────────────────────
-let current = 0;
-let score = 0;
-let answered = false;
-const catScore = { inc: [0,0], bs: [0,0], cf: [0,0], link: [0,0] };
+// Shuffle MCQ options while tracking new correct index
+function shuffleOptions(q) {
+  if (q.type !== 'mcq') return q;
+  const indices = shuffle([0,1,2,3].slice(0, q.options.length));
+  const newOptions = indices.map(i => q.options[i]);
+  const newAnswer = indices.indexOf(q.answer);
+  return { ...q, options: newOptions, answer: newAnswer };
+}
 
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
 function startQuiz() {
-  current = 0; score = 0; answered = false;
-  catScore.inc = [0,0]; catScore.bs = [0,0]; catScore.cf = [0,0]; catScore.link = [0,0];
+  // Pick random company
+  company = COMPANIES[Math.floor(Math.random() * COMPANIES.length)];
+  // Shuffle questions and shuffle MCQ options
+  shuffledQs = shuffle(company.questions).map(shuffleOptions);
+  current = 0; score = 0; streak = 0; answered = false;
+  userAnswers = [];
+
   document.getElementById('score-screen').style.display = 'none';
+  document.getElementById('review-screen').style.display = 'none';
   document.getElementById('quiz').style.display = 'block';
+  document.getElementById('company-intro').style.display = '';
+  document.getElementById('financials').style.display = '';
+
+  renderCompanyIntro();
+  renderFinancials();
   renderQuestion();
 }
 
+// ══════════════════════════════════════════════════════════════
+// COMPANY INTRO
+// ══════════════════════════════════════════════════════════════
+function renderCompanyIntro() {
+  const c = company;
+  document.getElementById('company-intro').innerHTML =
+    `<span class="co-badge ${c.sector}">${c.sectorLabel}</span>` +
+    `<span class="co-name">${c.name}</span>` +
+    `<span style="color:var(--border)">|</span>` +
+    `<span class="co-desc">${c.period} &nbsp;·&nbsp; ${c.description}</span>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// FINANCIAL TABLES
+// ══════════════════════════════════════════════════════════════
+function buildTable(rows) {
+  return rows.map(r => {
+    if (r.type === 's') return `<tr class="section"><td colspan="2">${r.label}</td></tr>`;
+    const cls = [r.type === 't' ? 'total' : '', r.cls || ''].filter(Boolean).join(' ');
+    return `<tr id="${r.id}" class="${cls}"><td>${r.label}</td><td>${r.value}</td></tr>`;
+  }).join('');
+}
+
+function renderFinancials() {
+  const c = company;
+  document.getElementById('financials').innerHTML = `
+    <div class="stmt">
+      <div class="stmt-header inc">Income Statement &nbsp;($ in millions)</div>
+      <table>${buildTable(c.is)}</table>
+    </div>
+    <div class="stmt">
+      <div class="stmt-header bs">Balance Sheet &nbsp;($ in millions)</div>
+      <table>${buildTable(c.bs)}</table>
+    </div>
+    <div class="stmt">
+      <div class="stmt-header cf">Cash Flow Statement &nbsp;($ in millions)</div>
+      <table>${buildTable(c.cf)}</table>
+    </div>`;
+}
+
+function applyHighlights(ids) {
+  // Remove existing
+  document.querySelectorAll('tr.hl').forEach(r => r.classList.remove('hl'));
+  // Add new
+  (ids || []).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hl');
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// RENDER QUESTION
+// ══════════════════════════════════════════════════════════════
 function renderQuestion() {
-  const q = QUESTIONS[current];
   answered = false;
+  stopTimer();
 
-  // progress
-  document.getElementById('progress-fill').style.width = (current / QUESTIONS.length * 100) + '%';
+  const q = shuffledQs[current];
+  const total = shuffledQs.length;
 
-  // meta
-  document.getElementById('q-counter').textContent = `Question ${current + 1} of ${QUESTIONS.length}`;
+  // Progress
+  document.getElementById('progress-fill').style.width = (current / total * 100) + '%';
+
+  // Counter
+  document.getElementById('q-counter').textContent = `Question ${current + 1} of ${total}`;
+
+  // Streak
+  const sb = document.getElementById('streak-badge');
+  if (streak >= 2) { sb.textContent = `🔥 ${streak} in a row`; sb.style.display = ''; }
+  else sb.style.display = 'none';
+
+  // Tag
   const tag = document.getElementById('q-tag');
-  tag.textContent = q.tagLabel;
-  tag.className = 'q-tag ' + q.tag;
+  tag.textContent = q.catLabel;
+  tag.className = 'q-tag ' + q.cat;
 
+  // Type badge
+  const typeBadge = document.getElementById('q-type-badge');
+  typeBadge.textContent = q.type === 'mcq' ? 'Multiple Choice' : q.type === 'tf' ? 'True / False' : 'Fill in the Blank';
+
+  // Question text
   document.getElementById('q-text').textContent = q.text;
 
-  // options
-  const opts = document.getElementById('options');
-  opts.innerHTML = '';
-  q.options.forEach((opt, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'option-btn';
-    btn.textContent = opt;
-    btn.onclick = () => selectAnswer(i);
-    opts.appendChild(btn);
-  });
+  // Highlights
+  applyHighlights(q.hl);
 
-  // feedback + next
+  // Answer area
+  const area = document.getElementById('answer-area');
+  if (q.type === 'mcq') {
+    area.innerHTML = `<div class="options">${q.options.map((opt, i) =>
+      `<button class="option-btn" onclick="selectMCQ(${i})">
+        <span class="key-hint">${i+1}</span>${opt}
+      </button>`
+    ).join('')}</div>`;
+  } else if (q.type === 'tf') {
+    area.innerHTML = `<div class="tf-options">
+      <button class="tf-btn" onclick="selectTF(true)">True &nbsp;[T]</button>
+      <button class="tf-btn" onclick="selectTF(false)">False &nbsp;[F]</button>
+    </div>`;
+  } else {
+    area.innerHTML = `<div class="fill-wrap">
+      <span class="fill-prefix">${q.prefix || ''}</span>
+      <input class="fill-input" id="fill-input" type="text" placeholder="0" autocomplete="off" />
+      <span class="fill-suffix">${q.suffix || ''}</span>
+      <button class="fill-submit" id="fill-submit" onclick="submitFill()">Submit [Enter]</button>
+    </div>`;
+    setTimeout(() => { const inp = document.getElementById('fill-input'); if(inp) inp.focus(); }, 50);
+  }
+
+  // Feedback + next
   const fb = document.getElementById('feedback');
   fb.className = 'feedback';
   fb.textContent = '';
-  document.getElementById('next-btn').className = 'next-btn';
+  const nb = document.getElementById('next-btn');
+  nb.className = 'next-btn';
+  nb.textContent = current < total - 1 ? 'Next Question →' : 'See Results';
+
+  // Timer
+  if (timerOn) startTimer();
 }
 
-function selectAnswer(chosen) {
+// ══════════════════════════════════════════════════════════════
+// ANSWER HANDLERS
+// ══════════════════════════════════════════════════════════════
+function selectMCQ(chosen) {
   if (answered) return;
   answered = true;
-  const q = QUESTIONS[current];
-  const btns = document.querySelectorAll('.option-btn');
+  stopTimer();
+  const q = shuffledQs[current];
+  const correct = chosen === q.answer;
+  userAnswers.push({ q, chosen, correct, chosenLabel: q.options[chosen], correctLabel: q.options[q.answer] });
 
-  catScore[q.tag][1]++;
-
-  btns.forEach((btn, i) => {
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
     btn.disabled = true;
     if (i === q.answer) btn.classList.add('correct');
     else if (i === chosen) btn.classList.add('wrong');
   });
-
-  const fb = document.getElementById('feedback');
-  if (chosen === q.answer) {
-    score++;
-    catScore[q.tag][0]++;
-    fb.className = 'feedback correct show';
-    fb.innerHTML = '<strong>Correct!</strong> ' + q.explanation;
-  } else {
-    fb.className = 'feedback wrong show';
-    fb.innerHTML = '<strong>Incorrect.</strong> ' + q.explanation;
-  }
-
-  const nextBtn = document.getElementById('next-btn');
-  nextBtn.className = 'next-btn show';
-  nextBtn.textContent = current < QUESTIONS.length - 1 ? 'Next Question →' : 'See Results';
+  showFeedback(correct, q.explain);
 }
 
-document.getElementById('next-btn').onclick = function () {
-  current++;
-  if (current < QUESTIONS.length) {
-    renderQuestion();
-  } else {
-    showScore();
-  }
+function selectTF(chosen) {
+  if (answered) return;
+  answered = true;
+  stopTimer();
+  const q = shuffledQs[current];
+  const correct = chosen === q.answer;
+  userAnswers.push({ q, chosen, correct, chosenLabel: chosen ? 'True' : 'False', correctLabel: q.answer ? 'True' : 'False' });
+
+  document.querySelectorAll('.tf-btn').forEach(btn => {
+    btn.disabled = true;
+    const isTrue = btn.textContent.includes('True');
+    if (isTrue === q.answer) btn.classList.add('correct');
+    else if (isTrue === chosen) btn.classList.add('wrong');
+  });
+  showFeedback(correct, q.explain);
+}
+
+function submitFill() {
+  if (answered) return;
+  const inp = document.getElementById('fill-input');
+  if (!inp) return;
+  const raw = inp.value.replace(/[$,\sMm]/g,'');
+  const val = parseFloat(raw);
+  if (isNaN(val)) { inp.focus(); return; }
+
+  answered = true;
+  stopTimer();
+  const q = shuffledQs[current];
+  const tol = q.tolerance || 1;
+  const correct = Math.abs(val - q.answer) <= tol;
+  userAnswers.push({ q, chosen: val, correct,
+    chosenLabel: `${q.prefix||''}${val}${q.suffix||''}`,
+    correctLabel: `${q.prefix||''}${q.answer}${q.suffix||''}` });
+
+  inp.disabled = true;
+  inp.classList.add(correct ? 'correct' : 'wrong');
+  const sub = document.getElementById('fill-submit');
+  if (sub) sub.disabled = true;
+  showFeedback(correct, q.explain);
+}
+
+function showFeedback(correct, explain) {
+  if (correct) { score++; streak++; } else { streak = 0; }
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback ' + (correct ? 'correct' : 'wrong') + ' show';
+  fb.innerHTML = `<strong>${correct ? 'Correct!' : 'Incorrect.'}</strong> ${explain}`;
+  document.getElementById('next-btn').className = 'next-btn show';
+
+  // Update streak badge immediately
+  const sb = document.getElementById('streak-badge');
+  if (streak >= 2) { sb.textContent = `🔥 ${streak} in a row`; sb.style.display = ''; }
+  else sb.style.display = 'none';
+}
+
+// ══════════════════════════════════════════════════════════════
+// TIMER
+// ══════════════════════════════════════════════════════════════
+function startTimer() {
+  const wrap = document.getElementById('timer-wrap');
+  wrap.style.display = '';
+  timerRemaining = TIMER_SECS * 1000;
+  updateTimerBar();
+  timerInterval = setInterval(() => {
+    timerRemaining -= 100;
+    updateTimerBar();
+    if (timerRemaining <= 0) {
+      stopTimer();
+      // Auto-fail if unanswered
+      if (!answered) {
+        const q = shuffledQs[current];
+        answered = true;
+        streak = 0;
+        if (q.type === 'mcq') {
+          document.querySelectorAll('.option-btn').forEach((btn,i) => {
+            btn.disabled = true;
+            if (i === q.answer) btn.classList.add('correct');
+          });
+        } else if (q.type === 'tf') {
+          document.querySelectorAll('.tf-btn').forEach(btn => {
+            btn.disabled = true;
+            if ((btn.textContent.includes('True')) === q.answer) btn.classList.add('correct');
+          });
+        } else {
+          const inp = document.getElementById('fill-input');
+          if (inp) { inp.disabled = true; inp.classList.add('wrong'); }
+        }
+        userAnswers.push({ q, chosen: null, correct: false, chosenLabel: '(time up)', correctLabel: q.type === 'mcq' ? q.options[q.answer] : q.type === 'tf' ? (q.answer ? 'True':'False') : `${q.prefix||''}${q.answer}${q.suffix||''}` });
+        showFeedback(false, '⏱ Time\'s up! ' + q.explain);
+      }
+    }
+  }, 100);
+}
+
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function updateTimerBar() {
+  const fill = document.getElementById('timer-fill');
+  if (!fill) return;
+  const pct = Math.max(0, timerRemaining / (TIMER_SECS * 1000) * 100);
+  fill.style.width = pct + '%';
+  fill.className = 'timer-fill' + (pct < 30 ? ' warn' : '');
+}
+
+// Timer toggle
+document.getElementById('timer-toggle').onclick = function() {
+  timerOn = !timerOn;
+  document.getElementById('timer-knob').className = 'toggle' + (timerOn ? ' on' : '');
+  document.getElementById('timer-wrap').style.display = timerOn ? '' : 'none';
 };
 
+// ══════════════════════════════════════════════════════════════
+// NEXT QUESTION
+// ══════════════════════════════════════════════════════════════
+document.getElementById('next-btn').onclick = function() {
+  current++;
+  if (current < shuffledQs.length) renderQuestion();
+  else showScore();
+};
+
+// ══════════════════════════════════════════════════════════════
+// KEYBOARD
+// ══════════════════════════════════════════════════════════════
+document.addEventListener('keydown', function(e) {
+  // Don't capture keys when fill-in input is focused
+  if (document.activeElement && document.activeElement.id === 'fill-input') {
+    if (e.key === 'Enter') { e.preventDefault(); submitFill(); }
+    return;
+  }
+
+  const q = shuffledQs && shuffledQs[current];
+  if (!q) return;
+
+  if (!answered) {
+    if (q.type === 'mcq') {
+      const n = parseInt(e.key);
+      if (n >= 1 && n <= q.options.length) selectMCQ(n - 1);
+    } else if (q.type === 'tf') {
+      if (e.key === 't' || e.key === 'T') selectTF(true);
+      if (e.key === 'f' || e.key === 'F') selectTF(false);
+    }
+  } else {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      document.getElementById('next-btn').click();
+    }
+  }
+});
+
+// ══════════════════════════════════════════════════════════════
+// SCORE SCREEN
+// ══════════════════════════════════════════════════════════════
 function showScore() {
   document.getElementById('quiz').style.display = 'none';
-  const screen = document.getElementById('score-screen');
-  screen.style.display = 'block';
+  document.getElementById('company-intro').style.display = 'none';
+  document.getElementById('financials').style.display = 'none';
+  applyHighlights([]);
+  stopTimer();
 
-  const pct = Math.round(score / QUESTIONS.length * 100);
+  const total = shuffledQs.length;
+  const pct = Math.round(score / total * 100);
+
   document.getElementById('score-circle').style.setProperty('--pct', pct + '%');
-  document.getElementById('score-num').textContent = score + '/' + QUESTIONS.length;
+  document.getElementById('score-num').textContent = score + '/' + total;
 
   let label, sub;
-  if (pct >= 90) { label = 'Excellent work!'; sub = 'You have a strong grasp of the three statement model.'; }
-  else if (pct >= 70) { label = 'Good job!'; sub = 'Solid understanding — review the explanations on any misses.'; }
-  else if (pct >= 50) { label = 'Keep studying!'; sub = 'You\'re building familiarity — revisit the linked concepts.'; }
-  else { label = 'More practice needed.'; sub = 'Go back to the financial statements above and study the linkages.'; }
+  if (pct >= 90) { label='Outstanding!'; sub='You have a strong command of the three statement model.'; }
+  else if (pct >= 70) { label='Good job!'; sub='Solid understanding — review the explanations on any misses.'; }
+  else if (pct >= 50) { label='Keep studying!'; sub='You\'re building familiarity — revisit the linked concepts.'; }
+  else { label='More practice needed.'; sub='Go back to the financial statements and study the linkages carefully.'; }
 
   document.getElementById('score-label').textContent = label;
   document.getElementById('score-sub').textContent = sub;
 
-  function fmt([c, t]) { return t ? `${c}/${t} (${Math.round(c/t*100)}%)` : '—'; }
-  document.getElementById('bd-inc').textContent  = fmt(catScore.inc);
-  document.getElementById('bd-bs').textContent   = fmt(catScore.bs);
-  document.getElementById('bd-cf').textContent   = fmt(catScore.cf);
-  document.getElementById('bd-link').textContent = fmt(catScore.link);
+  // Category breakdown
+  const cats = { inc:[0,0], bs:[0,0], cf:[0,0], link:[0,0] };
+  userAnswers.forEach(({ q, correct }) => { cats[q.cat][1]++; if(correct) cats[q.cat][0]++; });
+  const fmt = ([c,t]) => t ? `${c}/${t} (${Math.round(c/t*100)}%)` : '—';
+  document.getElementById('bd-inc').textContent  = fmt(cats.inc);
+  document.getElementById('bd-bs').textContent   = fmt(cats.bs);
+  document.getElementById('bd-cf').textContent   = fmt(cats.cf);
+  document.getElementById('bd-link').textContent = fmt(cats.link);
+
+  // Save + show history
+  saveScore(score, total, pct);
+  renderHistory();
+
+  document.getElementById('score-screen').style.display = 'block';
 }
 
-// kick off
+function saveScore(s, t, p) {
+  const hist = JSON.parse(localStorage.getItem('tsm_history') || '[]');
+  hist.unshift({ company: company.name, score: s, total: t, pct: p, date: new Date().toLocaleDateString() });
+  localStorage.setItem('tsm_history', JSON.stringify(hist.slice(0, 10)));
+}
+
+function renderHistory() {
+  const hist = JSON.parse(localStorage.getItem('tsm_history') || '[]');
+  const panel = document.getElementById('history-panel');
+  if (hist.length <= 1) { panel.style.display = 'none'; return; }
+  panel.style.display = '';
+  panel.innerHTML = '<h3>Previous Scores</h3>' +
+    hist.slice(1).map(h =>
+      `<div class="hist-row">
+        <span>${h.date} · ${h.company}</span>
+        <span class="hist-score">${h.score}/${h.total} (${h.pct}%)</span>
+      </div>`
+    ).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// REVIEW SCREEN
+// ══════════════════════════════════════════════════════════════
+function showReview() {
+  document.getElementById('score-screen').style.display = 'none';
+  const screen = document.getElementById('review-screen');
+  screen.style.display = 'block';
+
+  const list = userAnswers.map((ua, i) => {
+    const q = ua.q;
+    const tag = `<span class="q-tag ${q.cat}" style="font-size:.68rem">${q.catLabel}</span>`;
+    const typeBadge = `<span class="q-type-badge">${q.type === 'mcq' ? 'MCQ' : q.type === 'tf' ? 'T/F' : 'Fill-in'}</span>`;
+
+    let answersHTML = '';
+    if (ua.correct) {
+      answersHTML = `<div class="ri-ans user-correct">✓ Your answer: ${ua.chosenLabel}</div>`;
+    } else {
+      answersHTML = `<div class="ri-ans user-wrong">✗ Your answer: ${ua.chosenLabel}</div>
+                    <div class="ri-ans was-correct">✓ Correct: ${ua.correctLabel}</div>`;
+    }
+
+    return `<div class="review-item ${ua.correct ? 'r-correct' : 'r-wrong'}">
+      <div class="ri-meta">${tag} ${typeBadge} <span style="color:var(--muted);font-size:.78rem">Q${i+1}</span></div>
+      <div class="ri-q">${q.text}</div>
+      <div class="ri-answers">${answersHTML}</div>
+      <div class="ri-exp">${q.explain}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('review-list').innerHTML = list;
+}
+
+function backToScore() {
+  document.getElementById('review-screen').style.display = 'none';
+  document.getElementById('score-screen').style.display = 'block';
+}
+
+// ══════════════════════════════════════════════════════════════
+// KICK OFF
+// ══════════════════════════════════════════════════════════════
 startQuiz();
 </script>
 </body>
